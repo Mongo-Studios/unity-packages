@@ -1,0 +1,7 @@
+{
+  "name": "com.mongo-studios.urp-packer",
+  "version": "1.0.0",
+  "displayName": "URP Packer",
+  "description": "Right-click a Smoothness/Roughness texture (optionally with a Metallic texture) in the Project window to pack them into a URP MetallicSmoothness map (R = metallic, A = smoothness).",
+  "unity": "6000.0"
+}

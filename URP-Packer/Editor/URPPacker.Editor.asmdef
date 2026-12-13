@@ -1,0 +1,6 @@
+{
+    "name": "URPPacker.Editor",
+    "includePlatforms": [
+        "Editor"
+    ]
+}
