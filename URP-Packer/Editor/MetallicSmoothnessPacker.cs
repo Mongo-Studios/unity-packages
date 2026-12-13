@@ -23,7 +23,7 @@ public static class MetallicSmoothnessPacker {
         string smoothnessPath;
         if (Selection.objects.Length == 1) {
             smoothnessPath = AssetDatabase.GetAssetPath(Selection.objects[0]);
-            if (Contains(Path.GetFileName(smoothnessPath), "metal")) {
+            if (Contains(Path.GetFileName(smoothnessPath), "_metal")) {
                 Fail("Select a smoothness/roughness texture, or both a metallic and a smoothness/roughness texture.");
                 return;
             }
@@ -31,8 +31,8 @@ public static class MetallicSmoothnessPacker {
             string pathA = AssetDatabase.GetAssetPath(Selection.objects[0]);
             string pathB = AssetDatabase.GetAssetPath(Selection.objects[1]);
 
-            bool aIsMetal = Contains(Path.GetFileName(pathA), "metal");
-            bool bIsMetal = Contains(Path.GetFileName(pathB), "metal");
+            bool aIsMetal = Contains(Path.GetFileName(pathA), "_metal");
+            bool bIsMetal = Contains(Path.GetFileName(pathB), "_metal");
             if (aIsMetal == bIsMetal) {
                 Fail("Exactly one of the two textures must have \"Metal\" in its name.");
                 return;
@@ -41,7 +41,7 @@ public static class MetallicSmoothnessPacker {
             metallicPath = aIsMetal ? pathA : pathB;
             smoothnessPath = aIsMetal ? pathB : pathA;
         }
-        bool isRoughness = Contains(Path.GetFileName(smoothnessPath), "rough");
+        bool isRoughness = Contains(Path.GetFileName(smoothnessPath), "_rough");
 
         Texture2D metallic = metallicPath != null ? Load(metallicPath) : null;
         Texture2D smoothness = Load(smoothnessPath);
@@ -67,8 +67,8 @@ public static class MetallicSmoothnessPacker {
             var packed = new Texture2D(smoothness.width, smoothness.height, TextureFormat.RGBA32, false, true);
             packed.SetPixels32(packedPixels);
             string outputPath = metallicPath != null
-                ? GetOutputPath(metallicPath, "metal")
-                : GetOutputPath(smoothnessPath, isRoughness ? "rough" : "smooth");
+                ? GetOutputPath(metallicPath, "_metal")
+                : GetOutputPath(smoothnessPath, isRoughness ? "_rough" : "_smooth");
             File.WriteAllBytes(outputPath, packed.EncodeToPNG());
             Object.DestroyImmediate(packed);
 
