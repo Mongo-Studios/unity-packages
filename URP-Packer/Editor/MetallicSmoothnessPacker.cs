@@ -87,7 +87,7 @@ public static class MetallicSmoothnessPacker {
         }
     }
 
-    private static Texture2D Load(string assetPath) {
+    internal static Texture2D Load(string assetPath) {
         string extension = Path.GetExtension(assetPath).ToLowerInvariant();
         if (extension != ".png" && extension != ".jpg" && extension != ".jpeg") return null;
 
@@ -96,7 +96,7 @@ public static class MetallicSmoothnessPacker {
         return texture;
     }
 
-    private static string GetOutputPath(string sourcePath, string token) {
+    internal static string GetOutputPath(string sourcePath, string token, string suffix = "_MetallicSmoothness") {
         string name = Path.GetFileNameWithoutExtension(sourcePath);
         int tokenIndex = name.IndexOf(token, StringComparison.OrdinalIgnoreCase);
         string prefix = (tokenIndex < 0 ? name : name.Substring(0, tokenIndex)).TrimEnd('_', '-', ' ', '.');
@@ -104,15 +104,15 @@ public static class MetallicSmoothnessPacker {
             prefix = "Packed";
         }
         string directory = Path.GetDirectoryName(sourcePath).Replace('\\', '/');
-        return $"{directory}/{prefix}_MetallicSmoothness.png";
+        return $"{directory}/{prefix}{suffix}.png";
     }
 
-    private static bool Contains(string text, string value) {
+    internal static bool Contains(string text, string value) {
         return text.IndexOf(value, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    private static void Fail(string message) {
-        EditorUtility.DisplayDialog(k_title, message, "OK");
+    internal static void Fail(string message, string title = k_title) {
+        EditorUtility.DisplayDialog(title, message, "OK");
     }
 }
 }
