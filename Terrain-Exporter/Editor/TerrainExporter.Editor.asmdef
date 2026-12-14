@@ -1,0 +1,9 @@
+{
+    "name": "TerrainExporter.Editor",
+    "references": [
+        "Unity.Formats.Fbx.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

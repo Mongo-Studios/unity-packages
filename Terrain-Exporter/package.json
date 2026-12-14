@@ -1,0 +1,10 @@
+{
+  "name": "com.mongo-studios.terrain-exporter",
+  "version": "1.0.0",
+  "displayName": "Terrain Exporter",
+  "description": "Right-click a Terrain in the Hierarchy (or a TerrainData asset) to export its heightmap, or a region of it, as an FBX mesh at the terrain's world position and size, e.g. to model terrain-fitting pieces in Blender.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.formats.fbx": "5.1.1"
+  }
+}
