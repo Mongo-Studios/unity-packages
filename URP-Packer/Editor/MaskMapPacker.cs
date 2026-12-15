@@ -34,12 +34,14 @@ public static class MaskMapPacker {
         foreach (Object o in Selection.objects) {
             string path = AssetDatabase.GetAssetPath(o);
             string file = Path.GetFileName(path);
-            int[] matches = Enumerable.Range(0, 4).Where(c => s_tokens[c].Any(t => P.Contains(file, t))).ToArray();
-            if (matches.Length != 1) {
-                P.Fail($"\"{file}\" must contain exactly one of: _metal, _ao/_occlusion, _detail/_mask, _smooth/_rough.", k_title);
+            var match = s_tokens
+                .SelectMany((tokens, c) => tokens.Select(t => (channel: c, token: t, pos: P.LastIndex(file, t))))
+                .OrderByDescending(m => m.pos).First();
+            if (match.pos < 0) {
+                P.Fail($"\"{file}\" must contain one of: _metal, _ao/_occlusion, _detail/_mask, _smooth/_rough.", k_title);
                 return;
             }
-            int channel = matches[0];
+            int channel = match.channel;
             if (paths[channel] != null) {
                 P.Fail($"\"{file}\" and \"{Path.GetFileName(paths[channel])}\" map to the same channel.", k_title);
                 return;
@@ -47,10 +49,10 @@ public static class MaskMapPacker {
             paths[channel] = path;
             if (prefixPath == null) {
                 prefixPath = path;
-                prefixToken = s_tokens[channel].First(t => P.Contains(file, t));
+                prefixToken = match.token;
             }
         }
-        bool isRoughness = paths[3] != null && P.Contains(Path.GetFileName(paths[3]), "_rough");
+        bool isRoughness = paths[3] != null && P.IsRoughness(paths[3]);
 
         var textures = new Texture2D[4];
         try {

@@ -23,7 +23,7 @@ public static class MetallicSmoothnessPacker {
         string smoothnessPath;
         if (Selection.objects.Length == 1) {
             smoothnessPath = AssetDatabase.GetAssetPath(Selection.objects[0]);
-            if (Contains(Path.GetFileName(smoothnessPath), "_metal")) {
+            if (IsMetal(smoothnessPath)) {
                 Fail("Select a smoothness/roughness texture, or both a metallic and a smoothness/roughness texture.");
                 return;
             }
@@ -31,8 +31,8 @@ public static class MetallicSmoothnessPacker {
             string pathA = AssetDatabase.GetAssetPath(Selection.objects[0]);
             string pathB = AssetDatabase.GetAssetPath(Selection.objects[1]);
 
-            bool aIsMetal = Contains(Path.GetFileName(pathA), "_metal");
-            bool bIsMetal = Contains(Path.GetFileName(pathB), "_metal");
+            bool aIsMetal = IsMetal(pathA);
+            bool bIsMetal = IsMetal(pathB);
             if (aIsMetal == bIsMetal) {
                 Fail("Exactly one of the two textures must have \"Metal\" in its name.");
                 return;
@@ -41,7 +41,7 @@ public static class MetallicSmoothnessPacker {
             metallicPath = aIsMetal ? pathA : pathB;
             smoothnessPath = aIsMetal ? pathB : pathA;
         }
-        bool isRoughness = Contains(Path.GetFileName(smoothnessPath), "_rough");
+        bool isRoughness = IsRoughness(smoothnessPath);
 
         Texture2D metallic = metallicPath != null ? Load(metallicPath) : null;
         Texture2D smoothness = Load(smoothnessPath);
@@ -98,7 +98,7 @@ public static class MetallicSmoothnessPacker {
 
     internal static string GetOutputPath(string sourcePath, string token, string suffix = "_MetallicSmoothness") {
         string name = Path.GetFileNameWithoutExtension(sourcePath);
-        int tokenIndex = name.IndexOf(token, StringComparison.OrdinalIgnoreCase);
+        int tokenIndex = LastIndex(name, token);
         string prefix = (tokenIndex < 0 ? name : name.Substring(0, tokenIndex)).TrimEnd('_', '-', ' ', '.');
         if (prefix.Length == 0) {
             prefix = "Packed";
@@ -107,8 +107,19 @@ public static class MetallicSmoothnessPacker {
         return $"{directory}/{prefix}{suffix}.png";
     }
 
-    internal static bool Contains(string text, string value) {
-        return text.IndexOf(value, StringComparison.OrdinalIgnoreCase) >= 0;
+    // The map type is the last token in the name: "Door_MetalRusted_roughness" is roughness, not metal.
+    internal static int LastIndex(string text, string token) {
+        return text.LastIndexOf(token, StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static bool IsRoughness(string path) {
+        string file = Path.GetFileName(path);
+        return LastIndex(file, "_rough") > LastIndex(file, "_smooth");
+    }
+
+    private static bool IsMetal(string path) {
+        string file = Path.GetFileName(path);
+        return LastIndex(file, "_metal") > Math.Max(LastIndex(file, "_smooth"), LastIndex(file, "_rough"));
     }
 
     internal static void Fail(string message, string title = k_title) {
