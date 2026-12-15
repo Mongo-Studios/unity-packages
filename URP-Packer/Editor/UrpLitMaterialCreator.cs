@@ -16,7 +16,7 @@ public static class UrpLitMaterialCreator {
     private static readonly string[][] s_tokens = {
         new[] { "_base", "_albedo", "_diffuse", "_color", "_col" },
         new[] { "_normal", "_nrm", "_norm" },
-        new[] { "_mask" },
+        new[] { "_mask", "_metallicsmoothness" },
     };
 
     [MenuItem(k_menuPath, true)]
@@ -39,7 +39,7 @@ public static class UrpLitMaterialCreator {
                 match = (1, null, 0);
             }
             if (match.pos < 0) {
-                P.Fail($"\"{file}\" must contain one of: _base/_albedo/_diffuse/_color, _normal/_nrm, _mask.", k_title);
+                P.Fail($"\"{file}\" must contain one of: _base/_albedo/_diffuse/_color, _normal/_nrm, _mask/_MetallicSmoothness.", k_title);
                 return;
             }
             if (paths[match.slot] != null) {
@@ -73,10 +73,12 @@ public static class UrpLitMaterialCreator {
         if (paths[2] != null) {
             var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(paths[2]);
             material.SetTexture("_MetallicGlossMap", mask); // reads R = metallic, A = smoothness
-            material.SetTexture("_OcclusionMap", mask);     // reads G = AO
             material.SetFloat("_Smoothness", 1f);           // multiplies the map's smoothness
             material.EnableKeyword("_METALLICSPECGLOSSMAP");
-            material.EnableKeyword("_OCCLUSIONMAP");
+            if (tokens[2] == "_mask") {                     // a MetallicSmoothness map has metallic in G, not AO
+                material.SetTexture("_OcclusionMap", mask); // reads G = AO
+                material.EnableKeyword("_OCCLUSIONMAP");
+            }
         }
 
         int namer = paths[0] != null ? 0 : paths[2] != null ? 2 : 1;
