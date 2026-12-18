@@ -8,10 +8,10 @@ namespace Utils.EditorUtils {
 // or the folder currently open in the right pane) to the clipboard, project-relative or absolute.
 public static class CopyFolderPath {
 
-    [MenuItem("Assets/Copy Folder Path (Relative)", false, 19)]
+    [MenuItem("Assets/Copy Folder Path (Relative)", false, 2100)]
     private static void CopyRelative() => Copy(GetFolderPath());
 
-    [MenuItem("Assets/Copy Folder Path (Absolute)", false, 19)]
+    [MenuItem("Assets/Copy Folder Path (Absolute)", false, 2101)]
     private static void CopyAbsolute() => Copy(Path.GetFullPath(FileUtil.GetPhysicalPath(GetFolderPath())));
 
     private static string GetFolderPath() {
