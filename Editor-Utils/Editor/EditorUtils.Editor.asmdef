@@ -1,0 +1,6 @@
+{
+    "name": "EditorUtils.Editor",
+    "includePlatforms": [
+        "Editor"
+    ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "com.mongo-studios.editor-utils",
+  "version": "1.0.0",
+  "displayName": "Editor Utils",
+  "description": "Small editor helpers. Right-click a folder (or empty space inside one) in the Project window and choose Copy Folder Path (Relative or Absolute) to copy its project-relative or full disk path to the clipboard.",
+  "unity": "6000.0"
+}
