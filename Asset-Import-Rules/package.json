@@ -1,0 +1,7 @@
+{
+  "name": "com.mongo-studios.asset-import-rules",
+  "version": "1.0.0",
+  "displayName": "Asset Import Rules",
+  "description": "Applies default import settings the first time an asset is imported. Audio: Force To Mono, except in Music and Ambience folders. Textures: Texture Type and sRGB from the name suffix. Warns when a name breaks docs/ASSET_RULES.md from the studio-docs repo. Existing assets and settings changed by hand are kept.",
+  "unity": "6000.0"
+}

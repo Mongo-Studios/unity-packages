@@ -1,0 +1,6 @@
+{
+    "name": "AssetImportRules.Editor",
+    "includePlatforms": [
+        "Editor"
+    ]
+}
