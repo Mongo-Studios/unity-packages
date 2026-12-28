@@ -38,8 +38,13 @@ public class AssetImportRules : AssetPostprocessor {
         } else if (HasSuffix(s_colorSuffixes) || HasSuffix(s_dataSuffixes)) {
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = HasSuffix(s_colorSuffixes);
+        } else if (HasSuffix("_UI")) {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.sRGBTexture = true;
+            importer.mipmapEnabled = false;
         } else {
-            Warn(s_colorSuffixes.Append("_Normal").Concat(s_dataSuffixes).ToArray());
+            Warn(s_colorSuffixes.Append("_Normal").Concat(s_dataSuffixes).Append("_UI").ToArray());
         }
     }
 
