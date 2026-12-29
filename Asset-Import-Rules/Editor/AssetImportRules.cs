@@ -9,7 +9,7 @@ namespace Utils.AssetImportRules {
 public class AssetImportRules : AssetPostprocessor {
 
     private static readonly string[] s_ignoredFolders = { "Plugins", "ThirdParty" };
-    private static readonly string[] s_colorSuffixes = { "_BaseColor", "_Emission" };
+    private static readonly string[] s_colorSuffixes = { "_BaseColor", "_Color", "_Emission" };
     private static readonly string[] s_dataSuffixes = {
         "_Metallic", "_Smoothness", "_Roughness", "_AO", "_Height", "_Detail", "_MetallicSmoothness", "_MaskMap",
     };
