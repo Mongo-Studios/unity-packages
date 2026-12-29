@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -68,12 +69,14 @@ public partial class DevOverlay : MonoBehaviour {
     /// Adds a command. run gets the arguments after the name and returns the text to print, or null.
     /// Exceptions thrown by run are printed together with usage.
     /// With a category, a command without arguments (usage is just the name) also gets a button in that category's panel.
+    /// Tab completes arguments from the lists in usage, as in "phase &lt;peak|relax&gt;". For lists that change, options gets the arguments
+    /// before the one being typed and returns the choices, or null when there are none.
     /// </summary>
     [Conditional("UNITY_EDITOR"), Conditional("DEV_BUILD"), Conditional("LOCAL_DEVELOPMENT_BUILD")]
-    public static void AddCommand(string name, string usage, Func<string[], string> run, string category = null) {
+    public static void AddCommand(string name, string usage, Func<string[], string> run, string category = null, Func<string[], IEnumerable<string>> options = null) {
         if (instance == null) return;
 
-        instance.console.Add(name, usage, run);
+        instance.console.Add(name, usage, run, options);
         instance.dock.RemoveButton(name);
 
         if (category != null && usage.Trim() == name) {

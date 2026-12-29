@@ -35,6 +35,19 @@ Give a command a category to get a button for it in that panel. This is only for
 DevOverlay.AddCommand("refuel", "refuel", _ => Refuel(), "Power");
 ```
 
+**Tab** also fills in arguments. A list in the usage works by itself:
+
+```csharp
+DevOverlay.AddCommand("phase", "phase <buildup|peak|relax>", SetPhase);
+```
+
+For a list that changes, pass `options`. It gets the arguments before the one being typed, and returns the choices or `null`. Choices with spaces are left out, since arguments are split at spaces:
+
+```csharp
+DevOverlay.AddCommand("tp", "tp <room> [number]", Teleport,
+    options: args => args.Length == 0 ? GetRoomNames() : null);
+```
+
 Skip gameplay input while `DevOverlay.IsTyping` is true. It is true while the command field is open and while the overlay has the mouse.
 
 ## Keys
@@ -42,7 +55,7 @@ Skip gameplay input while `DevOverlay.IsTyping` is true. It is true while the co
 - **F3**: show or hide. Pinned panels stay.
 - **F4**: free the mouse for the overlay, and lock it again. **Escape** also locks it.
 - **Enter**: open the command field, or run the command. **Escape** closes it.
-- **Up / Down**: earlier commands. **Tab**: fill in the suggested command, and again for the next one.
+- **Up / Down**: earlier commands. **Tab**: fill in the suggested command or argument, and again for the next one.
 - **Page Up / Page Down**: scroll the command output.
 - `help` lists the commands, `clear` empties the output, and `layout reset` puts the panels back.
 

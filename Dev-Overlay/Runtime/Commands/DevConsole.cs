@@ -12,9 +12,9 @@ internal class DevConsole {
     private const int k_maxSuggestions = 10;
     private const float k_scrollStep = 100f;
 
-    private readonly SortedDictionary<string, (string Usage, Func<string[], string> Run)> commands = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SortedDictionary<string, Command> commands = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> history = new();
-    private readonly List<string> matches = new();
+    private readonly List<(string Value, string Label)> matches = new();
     private readonly ScrollView output;
     private readonly VisualElement suggestions;
     private readonly TextField field;
@@ -23,8 +23,21 @@ internal class DevConsole {
     private int historyIndex;
     private int selectedMatch;
     private bool isCompleting;
+    private string completionStart = "";
 
     public bool IsTyping { get; private set; }
+
+    private readonly struct Command {
+        public readonly string Usage;
+        public readonly Func<string[], string> Run;
+        public readonly Func<string[], IEnumerable<string>> Options;
+
+        public Command(string usage, Func<string[], string> run, Func<string[], IEnumerable<string>> options) {
+            Usage = usage;
+            Run = run;
+            Options = options;
+        }
+    }
 
     public DevConsole(VisualElement root, StyleFontDefinition font) {
         this.font = font;
@@ -58,8 +71,8 @@ internal class DevConsole {
         RefreshSuggestions("");
     }
 
-    public void Add(string name, string usage, Func<string[], string> run) {
-        commands[name] = (usage, run);
+    public void Add(string name, string usage, Func<string[], string> run, Func<string[], IEnumerable<string>> options = null) {
+        commands[name] = new Command(usage, run, options);
     }
 
     public void Remove(string name) {
@@ -93,7 +106,7 @@ internal class DevConsole {
 
         AddOutput("> " + line, "output__line--command");
 
-        if (!commands.TryGetValue(parts[0], out (string Usage, Func<string[], string> Run) command)) {
+        if (!commands.TryGetValue(parts[0], out Command command)) {
             AddOutput($"Unknown command '{parts[0]}'. Type help.", "output__line--error");
             return;
         }
@@ -160,14 +173,14 @@ internal class DevConsole {
 
     /// <summary>Fills in the selected suggestion. Pressing Tab again goes on to the next one.</summary>
     private void Complete() {
-        if (matches.Count == 0 || field.value.Contains(' ') && !isCompleting) return;
+        if (matches.Count == 0) return;
 
         if (isCompleting) {
             selectedMatch = (selectedMatch + 1) % matches.Count;
         }
 
         isCompleting = true;
-        ReplaceText(matches[selectedMatch] + " ");
+        ReplaceText(completionStart + matches[selectedMatch].Value + " ");
         DrawSuggestions();
     }
 
@@ -181,32 +194,86 @@ internal class DevConsole {
         field.textSelection.SelectRange(text.Length, text.Length);
     }
 
-    /// <summary>Finds the commands that start with the text, or the command itself once its arguments are being typed.</summary>
+    /// <summary>Finds what the last word can become: a command name, or one of the options for the argument.</summary>
     private void RefreshSuggestions(string text) {
         isCompleting = false;
         selectedMatch = 0;
         matches.Clear();
 
-        int nameLength = text.IndexOf(' ');
-        if (nameLength >= 0) {
-            matches.AddRange(commands.Keys.Where(name => name.Equals(text[..nameLength], StringComparison.OrdinalIgnoreCase)));
-        } else if (text.Length > 0) {
-            matches.AddRange(commands.Keys.Where(name => name.StartsWith(text, StringComparison.OrdinalIgnoreCase)).Take(k_maxSuggestions));
+        completionStart = text[..(text.LastIndexOf(' ') + 1)];
+        string word = text[completionStart.Length..];
+        string[] parts = completionStart.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string hint = null;
+
+        if (parts.Length == 0) {
+            if (word.Length > 0) {
+                matches.AddRange(commands.Where(command => command.Key.StartsWith(word, StringComparison.OrdinalIgnoreCase)).Select(command => (command.Key, command.Value.Usage)));
+            }
+        } else if (commands.TryGetValue(parts[0], out Command command)) {
+            matches.AddRange(FindOptions(command, parts[1..], word).Select(option => (option, option)));
+            hint = command.Usage;
         }
 
-        DrawSuggestions();
+        DrawSuggestions(hint);
     }
 
-    private void DrawSuggestions() {
-        suggestions.Clear();
-        suggestions.EnableInClassList("suggestions--empty", matches.Count == 0);
+    /// <summary>The options that contain the word, with the ones that start with it first.</summary>
+    private static IEnumerable<string> FindOptions(Command command, string[] args, string word) {
+        IEnumerable<string> options = null;
 
-        for (int i = 0; i < matches.Count; i++) {
-            Label suggestion = new Label(commands[matches[i]].Usage) { enableRichText = false };
-            suggestion.AddToClassList("suggestion");
-            suggestion.EnableInClassList("suggestion--selected", i == selectedMatch);
-            suggestions.Add(suggestion);
+        try {
+            options = command.Options?.Invoke(args)?.ToArray();
+        } catch (Exception exception) {
+            Debug.LogException(exception); // A broken list must not stop the typing
         }
+
+        // Arguments are split at spaces, so an option with a space could never be passed on
+        return (options ?? GetUsageOptions(command.Usage, args.Length))
+            .Where(option => !string.IsNullOrEmpty(option) && !option.Contains(' ') && option.Contains(word, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(option => option.StartsWith(word, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Reads the options from the usage: "a|b" in "name &lt;a|b&gt;", or a plain word as in "layout reset".</summary>
+    private static string[] GetUsageOptions(string usage, int index) {
+        string[] parameters = usage.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1..];
+        if (index >= parameters.Length) return Array.Empty<string>();
+
+        string parameter = parameters[index];
+        string options = parameter.Trim('<', '>', '[', ']');
+        bool isPlaceholder = options != parameter && !options.Contains('|');
+        return isPlaceholder ? Array.Empty<string>() : options.Split('|');
+    }
+
+    /// <summary>Shows the page of matches with the selected one, or the hint when nothing matches.</summary>
+    private void DrawSuggestions(string hint = null) {
+        suggestions.Clear();
+        suggestions.EnableInClassList("suggestions--empty", matches.Count == 0 && hint == null);
+
+        if (matches.Count == 0) {
+            if (hint != null) {
+                AddSuggestion(hint, false);
+            }
+            return;
+        }
+
+        int first = selectedMatch / k_maxSuggestions * k_maxSuggestions;
+        int end = Mathf.Min(first + k_maxSuggestions, matches.Count);
+        for (int i = first; i < end; i++) {
+            AddSuggestion(matches[i].Label, i == selectedMatch);
+        }
+
+        int hiddenCount = matches.Count - (end - first);
+        if (hiddenCount > 0) {
+            AddSuggestion("+" + hiddenCount, false);
+        }
+    }
+
+    private void AddSuggestion(string text, bool isSelected) {
+        Label suggestion = new Label(text) { enableRichText = false };
+        suggestion.AddToClassList("suggestion");
+        suggestion.EnableInClassList("suggestion--selected", isSelected);
+        suggestions.Add(suggestion);
     }
 
     private void AddOutput(string text, string className = null) {
