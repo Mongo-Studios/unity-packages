@@ -21,6 +21,7 @@
     overflow: hidden;
     color: var(--text);
     font-size: 13px;
+    -unity-text-generator: standard; /* The advanced generator sometimes leaves out characters (Unity 6000.7.0f1) */
 }
 
 /* Dock */
