@@ -1,0 +1,6 @@
+{
+    "name": "DevOverlay",
+    "references": [
+        "Unity.InputSystem"
+    ]
+}

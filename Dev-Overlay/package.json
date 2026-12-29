@@ -1,0 +1,11 @@
+{
+  "name": "com.mongo-studios.dev-overlay",
+  "author": "Mongo Studios",
+  "version": "1.0.0",
+  "displayName": "Dev Overlay",
+  "description": "Runtime overlay for the Editor and development builds. Shows values pushed from any system and runs commands added from code. Toggle with F3.",
+  "unity": "6000.7",
+  "dependencies": {
+    "com.unity.inputsystem": "6.7.0"
+  }
+}
