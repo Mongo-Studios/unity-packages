@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dev="Systems.Dev">
+    <ui:VisualElement name="header" class="panel__header">
+        <dev:DevIcon shape="Chevron" class="icon icon--chevron" picking-mode="Ignore" />
+        <ui:Label name="title" class="panel__title" picking-mode="Ignore" />
+        <dev:DevIcon name="pin" shape="Pin" class="icon icon--button icon--pin" />
+        <dev:DevIcon name="hide" shape="Close" class="icon icon--button" />
+    </ui:VisualElement>
+    <ui:ScrollView name="values" class="panel__values" />
+    <ui:VisualElement name="buttons" class="panel__buttons" />
+</ui:UXML>

@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dev="Systems.Dev">
+    <ui:Style src="DevOverlay.uss" />
+    <dev:InputGate name="overlay" class="overlay" picking-mode="Ignore">
+        <ui:VisualElement name="dock" class="dock" picking-mode="Ignore">
+            <ui:VisualElement class="sides" picking-mode="Ignore">
+                <ui:VisualElement name="left" class="zone" picking-mode="Ignore" />
+                <ui:VisualElement name="right" class="zone" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="bottom" class="zone zone--bottom" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="console" class="console">
+            <ui:ScrollView name="output" class="output" />
+            <ui:VisualElement name="suggestions" class="suggestions" />
+            <ui:VisualElement class="command-line">
+                <ui:Label text="&gt;" class="prompt" />
+                <ui:TextField name="input" class="input" placeholder-text="Press Enter to type a command" />
+                <ui:VisualElement name="hiddenPanels" class="hidden-panels" />
+                <ui:Label name="hint" class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="dropMarker" class="drop-marker" picking-mode="Ignore" />
+        <ui:Label name="dragLabel" class="drag-label" picking-mode="Ignore" />
+    </dev:InputGate>
+</ui:UXML>
