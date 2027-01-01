@@ -6,5 +6,6 @@
         <dev:DevIcon name="hide" shape="Close" class="icon icon--button" />
     </ui:VisualElement>
     <ui:ScrollView name="values" class="panel__values" />
+    <ui:VisualElement name="dropdowns" class="panel__dropdowns" />
     <ui:VisualElement name="buttons" class="panel__buttons" />
 </ui:UXML>

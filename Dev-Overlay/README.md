@@ -35,6 +35,14 @@ Give a command a category to get a button for it in that panel. This is only for
 DevOverlay.AddCommand("refuel", "refuel", _ => Refuel(), "Power");
 ```
 
+Add a dropdown when there is a list to choose from, such as the places you can jump to. It runs as soon as you click a choice, and gets the index of it:
+
+```csharp
+DevOverlay.AddDropdown("Progress", "Jump to", new[] { "Start", "Message from the boss", "The plant" }, index => Load((ECheckpoint)index));
+```
+
+It goes back to "Select…" each time, so the same choice can be clicked again. Adding one with the same name in the same category replaces the old one, so it is safe to call every time a scene loads.
+
 **Tab** also fills in arguments. A list in the usage works by itself:
 
 ```csharp

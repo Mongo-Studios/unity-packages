@@ -4,20 +4,24 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Systems.Dev {
-/// <summary>One category: its values, its command buttons, and whether it is pinned, collapsed or hidden.</summary>
+/// <summary>One category: its values, its dropdowns, its command buttons, and whether it is pinned, collapsed or hidden.</summary>
 internal class DevPanel : VisualElement {
 
     private const string k_panelClass = "panel";
     private const string k_emptyClass = "panel--empty";
     private const string k_noValuesClass = "panel--no-values";
+    private const string k_noDropdownsClass = "panel--no-dropdowns";
     private const string k_noButtonsClass = "panel--no-buttons";
+    private const string k_openDropdownClass = "dropdown--open";
     private const string k_pinnedClass = "panel--pinned";
     private const string k_collapsedClass = "panel--collapsed";
     private const string k_hiddenClass = "panel--hidden";
 
     private readonly SortedList<string, Label> values = new(StringComparer.Ordinal);
+    private readonly SortedList<string, VisualElement> dropdowns = new(StringComparer.Ordinal);
     private readonly SortedList<string, Button> buttons = new(StringComparer.OrdinalIgnoreCase);
     private readonly ScrollView valueContainer;
+    private readonly VisualElement dropdownContainer;
     private readonly VisualElement buttonContainer;
     private readonly StyleFontDefinition valueFont;
 
@@ -38,6 +42,7 @@ internal class DevPanel : VisualElement {
 
         Header = this.Q("header");
         valueContainer = this.Q<ScrollView>("values");
+        dropdownContainer = this.Q("dropdowns");
         buttonContainer = this.Q("buttons");
         this.Q<Label>("title").text = category;
         this.Q("pin").AddManipulator(new Clickable(() => SetState(!IsPinned, IsCollapsed, IsHidden)));
@@ -102,6 +107,52 @@ internal class DevPanel : VisualElement {
         RefreshContentClasses();
     }
 
+    /// <summary>
+    /// The list opens inside the panel. The popup of a DropdownField is placed outside the overlay, so it would miss the overlay's styles,
+    /// stay open when the overlay is hidden, and take the keyboard focus.
+    /// </summary>
+    public void AddDropdown(string name, IEnumerable<string> choices, Action<int> onSelect) {
+        VisualElement dropdown = new VisualElement();
+        dropdown.AddToClassList("dropdown");
+
+        Label label = new Label(name);
+        label.AddToClassList("dropdown__name");
+        dropdown.Add(label);
+
+        Button field = new Button(() => dropdown.ToggleInClassList(k_openDropdownClass)) { focusable = false };
+        field.AddToClassList("button");
+        field.AddToClassList("dropdown__field");
+        field.Add(new Label("Select\u2026") { pickingMode = PickingMode.Ignore });
+        DevIcon icon = new DevIcon { Shape = EDevIconShape.Chevron, pickingMode = PickingMode.Ignore };
+        icon.AddToClassList("icon");
+        field.Add(icon);
+        dropdown.Add(field);
+
+        ScrollView list = new ScrollView();
+        list.AddToClassList("dropdown__choices");
+        dropdown.Add(list);
+
+        foreach (string choice in choices) {
+            int index = list.childCount;
+            Button button = new Button(() => {
+                dropdown.RemoveFromClassList(k_openDropdownClass);
+                onSelect(index);
+            }) { text = choice, focusable = false };
+            button.AddToClassList("button");
+            button.AddToClassList("dropdown__choice");
+            list.Add(button);
+        }
+
+        if (dropdowns.TryGetValue(name, out VisualElement old)) {
+            old.RemoveFromHierarchy();
+            dropdowns.Remove(name);
+        }
+
+        dropdowns.Add(name, dropdown);
+        dropdownContainer.Insert(dropdowns.IndexOfKey(name), dropdown);
+        RefreshContentClasses();
+    }
+
     private Label AddRow(string key) {
         VisualElement row = new VisualElement();
         row.AddToClassList("row");
@@ -123,8 +174,9 @@ internal class DevPanel : VisualElement {
 
     private void RefreshContentClasses() {
         EnableInClassList(k_noValuesClass, values.Count == 0);
+        EnableInClassList(k_noDropdownsClass, dropdowns.Count == 0);
         EnableInClassList(k_noButtonsClass, buttons.Count == 0);
-        EnableInClassList(k_emptyClass, values.Count == 0 && buttons.Count == 0);
+        EnableInClassList(k_emptyClass, values.Count == 0 && dropdowns.Count == 0 && buttons.Count == 0);
     }
 }
 }

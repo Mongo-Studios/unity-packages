@@ -92,6 +92,17 @@ public partial class DevOverlay : MonoBehaviour {
         instance.dock.RemoveButton(name);
     }
 
+    /// <summary>
+    /// Adds a dropdown to the category's panel. onSelect gets the index of the choice as soon as it is clicked.
+    /// Nothing stays selected, so the same choice can be clicked again. A dropdown with the same name in the category is replaced.
+    /// </summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEV_BUILD"), Conditional("LOCAL_DEVELOPMENT_BUILD")]
+    public static void AddDropdown(string category, string name, IEnumerable<string> choices, Action<int> onSelect) {
+        if (instance == null) return;
+
+        instance.dock.GetOrAdd(category).AddDropdown(name, choices, onSelect);
+    }
+
 #if UNITY_EDITOR || DEV_BUILD || LOCAL_DEVELOPMENT_BUILD
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateInstance() {
